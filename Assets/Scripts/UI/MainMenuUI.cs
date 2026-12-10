@@ -75,11 +75,18 @@ public partial class PatrolGame : MonoBehaviour
 
     void DrawOverlay()
     {
-        RectFill(new Rect(0,0,1280,720),new Color(0,0,0,.75f));
-        Text(new Rect(340,175,600,80),mode==Mode.Won?"MISSION COMPLETE!":"PAUSED",title);
-        if(mode==Mode.Won && level<MaxLevel && GUI.Button(new Rect(490,300,300,58),"NEXT LEVEL",button)){PlayButtonClick();StartLevel(level+1);}
-        if(mode==Mode.Paused && GUI.Button(new Rect(490,300,300,58),"RESUME",button)){PlayPauseResume();mode=Mode.Playing;}
-        if(GUI.Button(new Rect(490,380,300,58),"RESTART LEVEL",button)){PlayButtonClick();StartLevel(level);}
-        if(GUI.Button(new Rect(490,460,300,58),"MAIN MENU",button)){PlayButtonClick();mode=Mode.Menu;}
+        SetupHudStyles();
+        RectFill(new Rect(0,0,1280,720),new Color(0,0,0,.78f));
+        RectFill(new Rect(390,142,500,430),new Color(.08f,.105f,.095f));
+        RectFill(new Rect(390,142,500,4),hudGold);
+        HudLabel(new Rect(420,164,440,26),mode==Mode.Won?"DELIVERY CONFIRMED":"RUN SUSPENDED",hudCaption,hudGold);
+        Text(new Rect(405,197,470,62),mode==Mode.Won?"MISSION COMPLETE":"PAUSED",title);
+        Text(new Rect(450,260,380,26),"MISSION 0"+level+"  /  "+levelNames[level-1],hudText);
+        if(mode==Mode.Won && level<MaxLevel && HudButton(new Rect(450,303,380,52),"NEXT MISSION")){PlayButtonClick();StartLevel(level+1);}
+        if(mode==Mode.Won && level==MaxLevel && HudButton(new Rect(450,303,380,52),"ALL DROPS DONE - MAIN MENU"))StopRun();
+        if(mode==Mode.Paused && HudButton(new Rect(450,303,380,52),"RESUME MISSION"))ResumeRun();
+        if(HudButton(new Rect(450,371,380,52),"RESTART MISSION")){PlayButtonClick();StartLevel(level);}
+        if(HudButton(new Rect(450,439,380,52),mode==Mode.Won?"MAIN MENU":"STOP - MAIN MENU",true))StopRun();
+        Text(new Rect(420,516,440,30),mode==Mode.Won?"Mission unlocks are saved.":"ESC resumes. Stop ends this run; mission unlocks are kept.",hudCaption);
     }
 }
