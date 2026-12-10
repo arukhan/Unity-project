@@ -9,7 +9,7 @@ public partial class PatrolGame : MonoBehaviour
 {
     void StartLevel(int next)
     {
-        level = next; mode = Mode.Playing; player = start; stamina = 100; opening = 0; selectedCrate = -1; ammo = 12; kills=0; shootTimer=0; spawnClock=0; nextSpawnDelay = 10f; facing=Vector2.down; isMoving=false;
+        level = next; mode = Mode.Playing; player = start; stamina = 100; opening = 0; selectedCrate = -1; ammo = 12; kills=0; shootTimer=0; spawnClock=0; nextSpawnDelay = 10f; facing=Vector2.down; isMoving=false; zombieGroanTimer = 2f;
         Array.Clear(collected, 0, collected.Length); crates.Clear(); zombies.Clear(); obstacles.Clear();
 
         location = LocationMap.Create(level);
@@ -79,7 +79,7 @@ public partial class PatrolGame : MonoBehaviour
         if(Vector2.Distance(player,new Vector2(14.1f,8.6f))<1.1f)
         {
             bool done=true;for(int i=0;i<itemNames.Length;i++)if(collected[i]<requirements[level-1][i])done=false;
-            if(done){mode=Mode.Won;unlocked=Mathf.Max(unlocked,Mathf.Min(level+1,MaxLevel));PlayerPrefs.SetInt("TLP_Unlocked",unlocked);PlayerPrefs.Save();}
+            if(done){mode=Mode.Won;PlayWin();unlocked=Mathf.Max(unlocked,Mathf.Min(level+1,MaxLevel));PlayerPrefs.SetInt("TLP_Unlocked",unlocked);PlayerPrefs.Save();}
             else if(Time.time-noticeTime>2.5f)Say("Find all required supplies first!");
         }
     }

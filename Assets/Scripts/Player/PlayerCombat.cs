@@ -14,8 +14,8 @@ public partial class PatrolGame : MonoBehaviour
         recoilTimer=Mathf.Max(0,recoilTimer-dt);
         if((Press(KeyCode.Space)||Press(KeyCode.Return)) && gunCooldown<=0)
         {
-            if(ammo>0) { ammo--; gunCooldown=.36f; shootTimer=.31f; Fire(); }
-            else Say("Out of ammo! Search for ammunition.");
+            if(ammo>0) { ammo--; gunCooldown=.36f; shootTimer=.31f; PlayGunshot(); Fire(); }
+            else { PlayEmptyGun(); Say("Out of ammo! Search for ammunition."); }
         }
     }
 
@@ -32,6 +32,7 @@ public partial class PatrolGame : MonoBehaviour
         }
         if(target==null)return;
         target.hp--;target.hurtClock=.24f;
+        PlayZombieHit(target.pos);
         if(target.hp<=0){target.dead=true;target.deathClock=0;kills++;Say("Zombie eliminated!");}
     }
 }

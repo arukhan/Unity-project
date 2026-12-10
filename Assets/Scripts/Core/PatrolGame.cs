@@ -51,6 +51,7 @@ public partial class PatrolGame : MonoBehaviour
         unlocked = Mathf.Clamp(PlayerPrefs.GetInt("TLP_Unlocked", 1), 1, MaxLevel);
         volume = PlayerPrefs.GetFloat("TLP_Volume", .7f);
         AudioListener.volume = volume;
+        InitAudio();
 
     }
 
@@ -80,8 +81,9 @@ public partial class PatrolGame : MonoBehaviour
 
     void Update()
     {
-        if(mode==Mode.Playing && Press(KeyCode.Escape)){mode=Mode.Paused;return;}
-        if(mode==Mode.Paused && Press(KeyCode.Escape)){mode=Mode.Playing;return;}
+        UpdateAudio(Time.deltaTime);
+        if(mode==Mode.Playing && Press(KeyCode.Escape)){mode=Mode.Paused;PlayPauseResume();return;}
+        if(mode==Mode.Paused && Press(KeyCode.Escape)){mode=Mode.Playing;PlayPauseResume();return;}
         if(mode!=Mode.Playing)return;
         float dt=Mathf.Min(Time.deltaTime,.04f);
         UpdatePlayer(dt);
@@ -117,6 +119,7 @@ void Caught()
 
     spawnClock = 0f;
     nextSpawnDelay = 10f;
+    PlayCaughtSound(player);
     Say("Caught! Zombies reset. Supplies lost. Ammo restored.");
 }
 

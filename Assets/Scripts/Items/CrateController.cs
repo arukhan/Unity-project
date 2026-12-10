@@ -15,6 +15,7 @@ public partial class PatrolGame : MonoBehaviour
         if(selectedCrate>=0 && Press(KeyCode.E))
         {
             Crate c=crates[selectedCrate];c.opened=true;boxSearchCount++;
+            PlayCrateSearch(c.item>=0);
             if(c.item<0)Say("Empty crate!");
             else { collected[c.item]++; if(c.item==9)ammo+=6; Say("Found: "+itemNames[c.item]); }
         }

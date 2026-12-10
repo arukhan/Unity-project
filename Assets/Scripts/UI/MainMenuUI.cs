@@ -34,12 +34,12 @@ public partial class PatrolGame : MonoBehaviour
         Text(new Rect(100,105,1080,90),"DEAD DROP",title);
         Text(new Rect(365,200,600,45),"Search. Survive. Deliver.",label);
         Text(new Rect(390,254,530,30),"Three missions: Hospital / Police Station / Shop",small);
-        if(GUI.Button(new Rect(490,335,300,55),"START GAME",button))StartLevel(1);
-        if(GUI.Button(new Rect(490,400,300,55),"SETTINGS",button))mode=Mode.Settings;
+        if(GUI.Button(new Rect(490,335,300,55),"START GAME",button)){PlayButtonClick();StartLevel(1);}
+        if(GUI.Button(new Rect(490,400,300,55),"SETTINGS",button)){PlayButtonClick();mode=Mode.Settings;}
         for(int i=1;i<=MaxLevel;i++)
         {
             GUI.enabled=i<=unlocked;
-            if(GUI.Button(new Rect(325+(i-1)*215,480,200,48),"LEVEL "+i,button))StartLevel(i);
+            if(GUI.Button(new Rect(325+(i-1)*215,480,200,48),"LEVEL "+i,button)){PlayButtonClick();StartLevel(i);}
             GUI.enabled=true;
         }
         Text(new Rect(375,590,650,50),"Arrows: Move  |  Shift: Sprint  |  E: Search  |  Space/Enter: Shoot",small);
@@ -47,20 +47,39 @@ public partial class PatrolGame : MonoBehaviour
 
     void DrawSettings()
     {
-        Text(new Rect(350,145,600,70),"SETTINGS",title);
-        Text(new Rect(430,275,450,35),"Master volume: "+Mathf.RoundToInt(volume*100)+"%",label);
-        volume=GUI.HorizontalSlider(new Rect(430,325,420,25),volume,0,1);
-        AudioListener.volume=volume;PlayerPrefs.SetFloat("TLP_Volume",volume);
-        if(GUI.Button(new Rect(480,420,320,60),"SAVE & BACK",button)){PlayerPrefs.Save();mode=Mode.Menu;}
+        Text(new Rect(350,115,600,70),"SETTINGS",title);
+
+        float nextMaster=DrawVolumeSlider(210,"Master volume",volume);
+        float nextMusic=DrawVolumeSlider(285,"Music volume",musicVolume);
+        float nextSfx=DrawVolumeSlider(360,"SFX volume",sfxVolume);
+        float nextUi=DrawVolumeSlider(435,"UI volume",uiVolume);
+
+        if(!Mathf.Approximately(nextMaster,volume)||!Mathf.Approximately(nextMusic,musicVolume)||
+           !Mathf.Approximately(nextSfx,sfxVolume)||!Mathf.Approximately(nextUi,uiVolume))
+        {
+            volume=nextMaster;
+            musicVolume=nextMusic;
+            sfxVolume=nextSfx;
+            uiVolume=nextUi;
+            ApplyAudioSettings();
+        }
+
+        if(GUI.Button(new Rect(480,530,320,60),"SAVE & BACK",button)){PlayButtonClick();SaveAudioSettings();mode=Mode.Menu;}
+    }
+
+    float DrawVolumeSlider(float y,string labelText,float current)
+    {
+        Text(new Rect(430,y,450,35),labelText+": "+Mathf.RoundToInt(current*100)+"%",label);
+        return GUI.HorizontalSlider(new Rect(430,y+38,420,25),current,0f,1f);
     }
 
     void DrawOverlay()
     {
         RectFill(new Rect(0,0,1280,720),new Color(0,0,0,.75f));
         Text(new Rect(340,175,600,80),mode==Mode.Won?"MISSION COMPLETE!":"PAUSED",title);
-        if(mode==Mode.Won && level<MaxLevel && GUI.Button(new Rect(490,300,300,58),"NEXT LEVEL",button))StartLevel(level+1);
-        if(mode==Mode.Paused && GUI.Button(new Rect(490,300,300,58),"RESUME",button))mode=Mode.Playing;
-        if(GUI.Button(new Rect(490,380,300,58),"RESTART LEVEL",button))StartLevel(level);
-        if(GUI.Button(new Rect(490,460,300,58),"MAIN MENU",button))mode=Mode.Menu;
+        if(mode==Mode.Won && level<MaxLevel && GUI.Button(new Rect(490,300,300,58),"NEXT LEVEL",button)){PlayButtonClick();StartLevel(level+1);}
+        if(mode==Mode.Paused && GUI.Button(new Rect(490,300,300,58),"RESUME",button)){PlayPauseResume();mode=Mode.Playing;}
+        if(GUI.Button(new Rect(490,380,300,58),"RESTART LEVEL",button)){PlayButtonClick();StartLevel(level);}
+        if(GUI.Button(new Rect(490,460,300,58),"MAIN MENU",button)){PlayButtonClick();mode=Mode.Menu;}
     }
 }
