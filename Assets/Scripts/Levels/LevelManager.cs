@@ -15,7 +15,7 @@ public partial class PatrolGame : MonoBehaviour
         location = LocationMap.Create(level);
         obstacles.AddRange(location.collisions);
         boxSearchCount = 0;
-        var rng = new System.Random(level * 911 + 7);
+        var rng = new System.Random();
         var pool = new List<int>();
         for (int i = 0; i < itemNames.Length; i++) for (int j = 0; j < requirements[level-1][i]; j++) pool.Add(i);
         for (int i = pool.Count; i < 17; i++) pool.Add(i%3==0 ? (level==1?4:level==2?2:0) : -1);
@@ -63,6 +63,20 @@ public partial class PatrolGame : MonoBehaviour
             }
             if(!any)break;
         }
+        var emptyCrates = new List<int>();
+
+        for (int i = 0; i < crates.Count; i++)
+        {
+            if (crates[i].item == -1)
+                emptyCrates.Add(i);
+        }
+
+        if (emptyCrates.Count > 0)
+        {
+            int randomIndex = UnityEngine.Random.Range(0, emptyCrates.Count);
+            crates[emptyCrates[randomIndex]].item = -2;
+        }
+
         SpawnInitialZombies();
         Say("Search crates, avoid zombies, deliver supplies to SAFE!");
     }

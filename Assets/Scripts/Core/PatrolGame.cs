@@ -96,32 +96,14 @@ public partial class PatrolGame : MonoBehaviour
 
 void Caught()
 {
-    player = start;
-    stamina = 100f;
-    ammo = 12;
-    kills = 0;
+    StartLevel(level);
+
     gunCooldown = 0f;
-    shootTimer = 0f;
     recoilTimer = 0f;
     walkClock = 0f;
-    isMoving = false;
-    facing = Vector2.down;
-    opening = 0f;
-    selectedCrate = -1;
-    boxSearchCount = 0;
 
-    Array.Clear(collected, 0, collected.Length);
-    foreach (var c in crates)
-        c.opened = false;
-
-
-    SpawnInitialZombies();
-
-    spawnClock = 0f;
-    nextSpawnDelay = 10f;
     PlayCaughtSound(player);
-    Say("Caught! Zombies reset. Supplies lost. Ammo restored.");
+    Say("Caught! Level restarted. Supplies lost. Ammo restored.");
 }
-
     void Say(string s) { notice=s;noticeTime=Time.time;noticeDuration=2.6f; }
 }
