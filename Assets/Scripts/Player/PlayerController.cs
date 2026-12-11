@@ -12,12 +12,14 @@ public partial class PatrolGame : MonoBehaviour
         Vector2 move=new Vector2((Key(KeyCode.RightArrow)?1:0)-(Key(KeyCode.LeftArrow)?1:0),(Key(KeyCode.UpArrow)?1:0)-(Key(KeyCode.DownArrow)?1:0)).normalized;
         isMoving = move.sqrMagnitude > 0;
         if(isMoving){facing=move;walkClock+=dt;}
-        bool running=Key(KeyCode.LeftShift)&&stamina>0&&move.sqrMagnitude>0;
+        bool running = (Key(KeyCode.LeftShift) || Key(KeyCode.RightShift))
+        && stamina > 0
+        && isMoving;
         float speed=running?4.5f:2.7f;
         stamina=Mathf.Clamp(stamina+(running?-32:19)*dt,0,100);
         Vector2 dx=new Vector2(move.x*speed*dt,0),dy=new Vector2(0,move.y*speed*dt);
-        if(!Blocked(player+dx,.27f))player+=dx;
-        if(!Blocked(player+dy,.27f))player+=dy;
+        if(!Blocked(player+dx,.27f,false))player+=dx;
+        if(!Blocked(player+dy,.27f,false))player+=dy;
     }
 
 

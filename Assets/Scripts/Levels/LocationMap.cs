@@ -26,8 +26,20 @@ public sealed class LocationMap
     public Color floor, accent;
     void Wall(float x,float y,float w,float h)
     { var r=new Rect(x,y,w,h); walls.Add(r); collisions.Add(r); }
-    void Furniture(int sprite,float x,float y,float w,float h)
-    { var p=new Prop(sprite,x,y,w,h); props.Add(p); collisions.Add(p.bounds); }
+    void Furniture(int sprite, float x, float y, float w, float h)
+{
+    var p = new Prop(sprite, x, y, w, h);
+    props.Add(p);
+
+    float padding = .15f;
+
+    collisions.Add(new Rect(
+        x + padding,
+        y + padding,
+        w - padding * 2,
+        h - padding * 2
+    ));
+}
 
     public static LocationMap Create(int level)
     {

@@ -67,12 +67,37 @@ public partial class PatrolGame : MonoBehaviour
         Say("Search crates, avoid zombies, deliver supplies to SAFE!");
     }
 
-    bool Blocked(Vector2 p,float radius)
+    bool Blocked(Vector2 p, float radius, bool checkCrates = true)
+{
+    if (p.x < .5f + radius ||
+        p.x > 15.5f - radius ||
+        p.y < .5f + radius ||
+        p.y > 9.5f - radius)
+        return true;
+
+    foreach (var r in obstacles)
     {
-        if(p.x<.5f+radius||p.x>15.5f-radius||p.y<.5f+radius||p.y>9.5f-radius)return true;
-        foreach(var r in obstacles) if(p.x>r.xMin-radius&&p.x<r.xMax+radius&&p.y>r.yMin-radius&&p.y<r.yMax+radius)return true;
-        return false;
+        if (p.x > r.xMin - radius &&
+            p.x < r.xMax + radius &&
+            p.y > r.yMin - radius &&
+            p.y < r.yMax + radius)
+            return true;
     }
+
+    if (checkCrates)
+    {
+        foreach (var c in crates)
+        {
+            float crateHalfSize = .30f;
+
+            if (Mathf.Abs(p.x - c.pos.x) < crateHalfSize + radius &&
+                Mathf.Abs(p.y - c.pos.y) < crateHalfSize + radius)
+                return true;
+        }
+    }
+
+    return false;
+}
 
     void CheckMissionCompletion()
     {

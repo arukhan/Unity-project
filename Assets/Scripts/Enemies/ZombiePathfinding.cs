@@ -7,11 +7,27 @@ using UnityEngine.InputSystem;
 
 public partial class PatrolGame : MonoBehaviour
 {
+    bool HasClearPath(Vector2 from, Vector2 target)
+{
+    float distance = Vector2.Distance(from, target);
+    int steps = Mathf.Max(1, Mathf.CeilToInt(distance / .05f));
 
+    for (int i = 0; i <= steps; i++)
+    {
+        Vector2 point = Vector2.Lerp(from, target, (float)i / steps);
+
+        if (Blocked(point, ZombieRadius))
+            return false;
+    }
+
+    return true;
+}
     Vector2 FindNextWaypoint(Vector2 from, Vector2 target)
     {
-        const float cell = .5f;
-        const int width = 32, height = 20;
+        if (HasClearPath(from, target))
+        return target;
+        const float cell = .25f;
+        const int width = 64, height = 40;
         int sx = Mathf.Clamp(Mathf.FloorToInt(from.x / cell), 0, width - 1);
         int sy = Mathf.Clamp(Mathf.FloorToInt(from.y / cell), 0, height - 1);
         int tx = Mathf.Clamp(Mathf.FloorToInt(target.x / cell), 0, width - 1);
