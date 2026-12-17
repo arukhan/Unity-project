@@ -162,9 +162,11 @@ public partial class PatrolGame : MonoBehaviour
 
         if (mode == Mode.Playing && Time.time - noticeTime < noticeDuration)
         {
-            RectFill(new Rect(165, 605, 650, 48), new Color(.08f, .12f, .09f, .97f));
-            RectFill(new Rect(165, 605, 4, 48), hudGold);
-            Text(new Rect(182, 611, 620, 36), notice, hudText);
+            float nx = MapRect().center.x - 325 - (uiW - 1280);
+            float ny = uiH - 115 - (uiH - 720) / 2;
+            RectFill(new Rect(nx, ny, 650, 48), new Color(.08f, .12f, .09f, .97f));
+            RectFill(new Rect(nx, ny, 4, 48), hudGold);
+            Text(new Rect(nx + 17, ny + 6, 620, 36), notice, hudText);
         }
     }
 }

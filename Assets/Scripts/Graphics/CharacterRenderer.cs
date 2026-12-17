@@ -65,7 +65,7 @@ void DrawCharacter(Texture2D sprite, Vector2 position, float maxWidth, float max
 
     void DrawWorld()
     {
-        Rect map=new Rect(18,20,950,660);
+        Rect map=MapRect();
         DrawLocation(map);
         foreach(var c in crates)
         {

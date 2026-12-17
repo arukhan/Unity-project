@@ -17,16 +17,40 @@ public partial class PatrolGame : MonoBehaviour
         task = new GUIStyle(small) { fontSize = 16 };
     }
 
+        float uiScale, uiW, uiH;
+
+    // сдвигает начало координат: так "прижимаем" блоки к краю или центру
+    void Shift(float x, float y)
+    {
+        GUI.matrix = Matrix4x4.TRS(new Vector3(x * uiScale, y * uiScale, 0),
+            Quaternion.identity, new Vector3(uiScale, uiScale, 1));
+    }
+
+    Rect MapRect() { return new Rect(18, 20, uiW - 330, uiH - 60); }
+
     void OnGUI()
     {
         if (label == null) SetupStyles();
-        float s=Mathf.Min(Screen.width/1280f,Screen.height/720f);
-        GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*s)/2,(Screen.height-720*s)/2,0),Quaternion.identity,new Vector3(s,s,1));
-        RectFill(new Rect(0,0,1280,720),new Color(.09f,.14f,.16f));
-        if(mode==Mode.Menu){DrawMenu();return;}
-        if(mode==Mode.Settings){DrawSettings();return;}
-        DrawWorld();DrawHud();
-        if(mode==Mode.Paused||mode==Mode.Won)DrawOverlay();
+        uiScale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
+        uiW = Screen.width / uiScale;    // реальная ширина в наших единицах, >= 1280
+        uiH = Screen.height / uiScale;   // реальная высота, >= 720
+        float cx = (uiW - 1280) / 2, cy = (uiH - 720) / 2;
+
+        Shift(0, 0);
+        RectFill(new Rect(0, 0, uiW, uiH), new Color(.09f, .14f, .16f));
+
+        if (mode == Mode.Menu) { Shift(cx, cy); DrawMenu(); return; }
+        if (mode == Mode.Settings) { Shift(cx, cy); DrawSettings(); return; }
+
+        DrawWorld();
+        Shift(uiW - 1280, cy); DrawHud();      // панель вправо
+
+        if (mode == Mode.Paused || mode == Mode.Won)
+        {
+            Shift(0, 0);
+            RectFill(new Rect(0, 0, uiW, uiH), new Color(0, 0, 0, .78f));
+            Shift(cx, cy); DrawOverlay();
+        }
     }
 
     void DrawMenu()
@@ -76,7 +100,6 @@ public partial class PatrolGame : MonoBehaviour
     void DrawOverlay()
     {
         SetupHudStyles();
-        RectFill(new Rect(0,0,1280,720),new Color(0,0,0,.78f));
         RectFill(new Rect(390,142,500,430),new Color(.08f,.105f,.095f));
         RectFill(new Rect(390,142,500,4),hudGold);
         HudLabel(new Rect(420,164,440,26),mode==Mode.Won?"DELIVERY CONFIRMED":"RUN SUSPENDED",hudCaption,hudGold);
