@@ -36,9 +36,11 @@ public partial class PatrolGame : MonoBehaviour
                           edge == 2 ? new Vector2(UnityEngine.Random.Range(1.3f, 14.7f), 1.25f) :
                                       new Vector2(UnityEngine.Random.Range(1.3f, 14.7f), 8.75f);
             if (Blocked(pos, ZombieRadius) || Vector2.Distance(pos, player) < 3.5f) continue;
+            bool fat = UnityEngine.Random.value < .25f;
             zombies.Add(new Zombie { pos = pos, anchor = pos, facing = Vector2.down,
-                phase = UnityEngine.Random.Range(0f, 6.28f), wanderAngle = UnityEngine.Random.Range(0f, 6.28f) });
-            return;
+                phase = UnityEngine.Random.Range(0f, 6.28f), wanderAngle = UnityEngine.Random.Range(0f, 6.28f),
+                fat = fat, hp = fat ? 4 : 2 });
+            return; // одного добавили и выходим
         }
     }
 }

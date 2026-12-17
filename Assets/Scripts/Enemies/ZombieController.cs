@@ -60,6 +60,7 @@ public partial class PatrolGame : MonoBehaviour
             {
                 direction.Normalize();
                 float zombieMoveSpeed = chasing ? 1.72f : .72f;
+                if (z.fat) zombieMoveSpeed *= .65f;
                 Vector2 step = Vector2.ClampMagnitude(
                 z.waypoint - z.pos, zombieMoveSpeed * dt);
                 Vector2 candidate = z.pos + new Vector2(step.x, 0f);
