@@ -39,7 +39,7 @@ public partial class PatrolGame : MonoBehaviour
     Camera cam;
     GUIStyle label, small, title, button, panel, task;
     class Crate { public Vector2 pos; public int item; public bool opened; }
-    class Zombie { public Vector2 pos, anchor, facing; public float phase, animClock, attackClock, hurtClock, deathClock; public int hp=2; public bool dead; public float wanderAngle, pathClock; public Vector2 waypoint; }
+    class Zombie { public bool fat; public Vector2 pos, anchor, facing; public float phase, animClock, attackClock, hurtClock, deathClock; public int hp=2; public bool dead; public float wanderAngle, pathClock; public Vector2 waypoint; }
 
     void Awake()
     {

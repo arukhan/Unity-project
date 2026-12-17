@@ -65,7 +65,7 @@ void DrawCharacter(Texture2D sprite, Vector2 position, float maxWidth, float max
 
     void DrawWorld()
     {
-        Rect map=new Rect(18,20,950,660);
+        Rect map=MapRect();
         DrawLocation(map);
         foreach(var c in crates)
         {
@@ -78,8 +78,8 @@ void DrawCharacter(Texture2D sprite, Vector2 position, float maxWidth, float max
         {
             string action=z.dead?"death":z.hurtClock>0?"hurt":z.attackClock>0?"attack":Vector2.Distance(player,z.pos)<3.5f?"chase":"walk";
             int index=z.dead?Mathf.Min(3,Mathf.FloorToInt(z.deathClock*9f)):Mathf.FloorToInt(z.animClock)%4;
-            Texture2D sprite=frames.Frame("Zombie",action,Direction(z.facing),index);
-            DrawCharacter(sprite,z.pos,1.9f,2.1f,map);
+            Texture2D sprite=frames.Frame(z.fat?"FatZombie":"Zombie",action,Direction(z.facing),index);
+            DrawCharacter(sprite,z.pos,z.fat?2.5f:1.9f,z.fat?2.5f:2.1f,map);
         }
         string policeAction=shootTimer>0?"shoot":isMoving?"walk":"idle";
         int policeIndex=shootTimer>0?Mathf.Clamp(Mathf.FloorToInt((.31f-shootTimer)*13f),0,3):isMoving?Mathf.FloorToInt(walkClock*8)%4:Mathf.FloorToInt(Time.time*2)%4;
