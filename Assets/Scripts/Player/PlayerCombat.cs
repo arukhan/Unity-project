@@ -31,7 +31,7 @@ public partial class PatrolGame : MonoBehaviour
             {target=z;best=dist;}
         }
         if(target==null)return;
-        target.hp--;target.hurtClock=.24f;
+        target.hp -= upgradedRevolver ? 2 : 1;target.hurtClock=.24f;
         PlayZombieHit(target.pos);
         if(target.hp<=0){target.dead=true;target.deathClock=0;kills++;Say("Zombie eliminated!");}
     }

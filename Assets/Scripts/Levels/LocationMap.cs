@@ -41,6 +41,17 @@ public sealed class LocationMap
     ));
 }
 
+    public static LocationMap CreateStreet()
+    {
+        var m = new LocationMap();
+        m.title="DEAD DROP / CITY STREET"; m.subtitle="SURVIVE AND ENTER BUILDINGS";
+        m.floor=new Color(.24f,.27f,.27f); m.accent=new Color(.77f,.66f,.35f);
+        // Collisions are generated from the same sprite layout used for drawing.
+        foreach (var item in StreetAssetLayout.Items)
+            m.collisions.Add(item.solid);
+        return m;
+    }
+
     public static LocationMap Create(int level)
     {
         var m=new LocationMap();

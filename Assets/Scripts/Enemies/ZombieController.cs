@@ -27,8 +27,10 @@ public partial class PatrolGame : MonoBehaviour
             }
             z.hurtClock = Mathf.Max(0f, z.hurtClock - dt);
             z.attackClock = Mathf.Max(0f, z.attackClock - dt);
+            if (onStreet) EnsureFreeStreetPosition(ref z.pos, ZombieRadius);
             float dist = Vector2.Distance(player, z.pos);
-            bool chasing = dist < 8f;
+            bool streetProtected = onStreet && Time.time < streetGraceUntil;
+            bool chasing = !streetProtected && dist < (onStreet ? 3.3f : 8f);
             float attackDistance = .52f;
 
             foreach (var c in crates)
@@ -43,7 +45,7 @@ public partial class PatrolGame : MonoBehaviour
             z.wanderAngle += dt * (.55f + .1f * (i % 5));
             Vector2 wander = new Vector2(Mathf.Cos(z.wanderAngle + z.phase), Mathf.Sin(z.wanderAngle + z.phase));
 
-            Vector2 desired = chasing ? player : Vector2.Lerp(z.pos + wander * 2f, player, .45f);
+            Vector2 desired = chasing ? player : (onStreet ? z.anchor + wander * 1.5f : Vector2.Lerp(z.pos + wander * 2f, player, .45f));
             desired.x = Mathf.Clamp(
             desired.x, .5f + ZombieRadius, 15.5f - ZombieRadius);
 
@@ -59,7 +61,7 @@ public partial class PatrolGame : MonoBehaviour
             if (direction.sqrMagnitude > .0001f)
             {
                 direction.Normalize();
-                float zombieMoveSpeed = chasing ? 1.72f : .72f;
+                float zombieMoveSpeed = chasing ? 1.05f : .45f;
                 if (z.fat) zombieMoveSpeed *= .65f;
                 Vector2 step = Vector2.ClampMagnitude(
                 z.waypoint - z.pos, zombieMoveSpeed * dt);
@@ -70,7 +72,7 @@ public partial class PatrolGame : MonoBehaviour
                 z.facing = direction;
             }
             z.animClock += dt * (chasing ? 9f : 5f);
-            if (Vector2.Distance(player, z.pos) < attackDistance)
+            if (!streetProtected && Vector2.Distance(player, z.pos) < attackDistance)
             {
                 z.attackClock = .4f;
                 Caught();

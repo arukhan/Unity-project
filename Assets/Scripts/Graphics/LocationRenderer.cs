@@ -36,6 +36,7 @@ public partial class PatrolGame
     {
         if(location==null) location=LocationMap.Create(level);
         LoadFurniture();
+        if(onStreet) { DrawStreet(map); return; }
         RectFill(map,new Color(.065f,.085f,.09f));
         RectFill(World(0,0,16,10,map),new Color(.10f,.12f,.12f));
         // Small tiles, inset grout, subtle deterministic wear: no random work per frame.
@@ -79,12 +80,9 @@ public partial class PatrolGame
         roomLabel.normal.textColor=new Color(.83f,.88f,.85f,.7f);
         foreach(var room in location.rooms)
             Text(World(room.bounds.x,room.bounds.y+room.bounds.height-.45f,room.bounds.width,.28f,map),room.name,roomLabel);
-        // Evacuation platform stays at the existing mission destination.
-        RectFill(World(13.1f,7.65f,2,1.8f,map),new Color(.10f,.30f,.24f));
-        RectFill(World(13.1f,7.65f,2,.055f,map),new Color(.40f,.82f,.59f));
-        RectFill(World(13.1f,9.40f,2,.055f,map),new Color(.40f,.82f,.59f));
-        for(int i=0;i<6;i++) RectFill(World(13.15f+i*.32f,7.72f,.16f,.13f,map),new Color(.66f,.65f,.35f));
-        Text(World(13.25f,8.2f,1.8f,.5f,map),"SAFE",small);
+        // Exit door: no SAFE zone; mission completion is based on collected supplies.
+        RectFill(World(1.0f,.55f,1.1f,.65f,map),new Color(.18f,.52f,.66f));
+        Text(World(.65f,1.2f,2.1f,.4f,map),"EXIT [E]",small);
         Text(new Rect(map.x+15,map.y+3,map.width-30,24),location.title,small);
     }
 

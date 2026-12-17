@@ -10,6 +10,7 @@ public partial class PatrolGame : MonoBehaviour
     void UpdatePlayer(float dt)
     {
         Vector2 move=new Vector2((Key(KeyCode.RightArrow)?1:0)-(Key(KeyCode.LeftArrow)?1:0),(Key(KeyCode.UpArrow)?1:0)-(Key(KeyCode.DownArrow)?1:0)).normalized;
+        if (onStreet) EnsureFreeStreetPosition(ref player, .27f);
         isMoving = move.sqrMagnitude > 0;
         if(isMoving){facing=move;walkClock+=dt;}
         bool running = (Key(KeyCode.LeftShift) || Key(KeyCode.RightShift))

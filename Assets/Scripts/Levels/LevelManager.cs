@@ -15,7 +15,7 @@ public partial class PatrolGame : MonoBehaviour
         location = LocationMap.Create(level);
         obstacles.AddRange(location.collisions);
         boxSearchCount = 0;
-        var rng = new System.Random();
+        var rng = new System.Random(1847 + level * 997);
         var pool = new List<int>();
         for (int i = 0; i < itemNames.Length; i++) for (int j = 0; j < requirements[level-1][i]; j++) pool.Add(i);
         for (int i = pool.Count; i < 17; i++) pool.Add(i%3==0 ? (level==1?4:level==2?2:0) : -1);
@@ -26,8 +26,7 @@ public partial class PatrolGame : MonoBehaviour
             for (float x=1.15f; x<=14.85f; x+=.85f)
             {
                 Vector2 p = new Vector2(x,y);
-                if (Blocked(p,.55f) || Vector2.Distance(p,start)<1.25f ||
-                    Vector2.Distance(p,new Vector2(14.1f,8.6f))<1.5f) continue;
+                if (Blocked(p,.55f) || Vector2.Distance(p,start)<1.25f) continue;
                 candidates.Add(p);
             }
         for (int i=candidates.Count-1;i>0;i--)
@@ -63,6 +62,31 @@ public partial class PatrolGame : MonoBehaviour
             }
             if(!any)break;
         }
+        // Keep the former SAFE corner useful: guarantee a searchable crate there.
+        // This is an ordinary crate and participates in the same deterministic save order.
+        if (level == 1)
+        {
+            Vector2 oldSafeCorner = new Vector2(13.7f, 8.4f);
+            if (!Blocked(oldSafeCorner, .48f, false))
+            {
+                int nearestIndex = -1;
+                float nearestDistance = float.MaxValue;
+                for (int i = 0; i < crates.Count; i++)
+                {
+                    float distance = Vector2.Distance(crates[i].pos, oldSafeCorner);
+                    if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = i; }
+                }
+                if (nearestIndex >= 0 && nearestDistance > .7f)
+                {
+                    // Relocate a crate rather than creating a new item or changing its index.
+                    // No overlap with other crates or furniture is permitted.
+                    bool clear = true;
+                    for (int i = 0; i < crates.Count; i++)
+                        if (i != nearestIndex && Vector2.Distance(crates[i].pos, oldSafeCorner) < 1.1f) clear = false;
+                    if (clear) crates[nearestIndex].pos = oldSafeCorner;
+                }
+            }
+        }
         var emptyCrates = new List<int>();
 
         for (int i = 0; i < crates.Count; i++)
@@ -73,12 +97,12 @@ public partial class PatrolGame : MonoBehaviour
 
         if (emptyCrates.Count > 0)
         {
-            int randomIndex = UnityEngine.Random.Range(0, emptyCrates.Count);
+            int randomIndex = rng.Next(emptyCrates.Count);
             crates[emptyCrates[randomIndex]].item = -2;
         }
 
         SpawnInitialZombies();
-        Say("Search crates, avoid zombies, deliver supplies to SAFE!");
+        Say("Search crates, avoid zombies, collect all supplies to unlock the next building!");
     }
 
     bool Blocked(Vector2 p, float radius, bool checkCrates = true)
@@ -113,13 +137,33 @@ public partial class PatrolGame : MonoBehaviour
     return false;
 }
 
-    void CheckMissionCompletion()
+    // Recover a street actor from overlapping scenery (e.g. old saved positions).
+    void EnsureFreeStreetPosition(ref Vector2 position, float radius)
     {
-        if(Vector2.Distance(player,new Vector2(14.1f,8.6f))<1.1f)
+        if (!onStreet || !Blocked(position, radius, false)) return;
+        Vector2 origin = position;
+        for (float r = .15f; r <= 4f; r += .15f)
         {
-            bool done=true;for(int i=0;i<itemNames.Length;i++)if(collected[i]<requirements[level-1][i])done=false;
-            if(done){mode=Mode.Won;PlayWin();unlocked=Mathf.Max(unlocked,Mathf.Min(level+1,MaxLevel));PlayerPrefs.SetInt("TLP_Unlocked",unlocked);PlayerPrefs.Save();}
-            else if(Time.time-noticeTime>2.5f)Say("Find all required supplies first!");
+            for (int k = 0; k < 32; k++)
+            {
+                float angle = k * Mathf.PI * 2f / 32f;
+                Vector2 candidate = origin + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * r;
+                if (!Blocked(candidate, radius, false)) { position = candidate; return; }
+            }
         }
     }
+
+    void CheckMissionCompletion()
+    {
+        if ((completedMask & (1 << (level-1))) != 0) return;
+        for(int i=0;i<itemNames.Length;i++)
+            if(collected[i]<requirements[level-1][i]) return;
+        // Unlock immediately; player can leave through the normal exit door.
+        completedMask |= 1 << (level-1);
+        unlocked=Mathf.Min(3,level+1);
+        PlayerPrefs.SetInt("TLP_Unlocked",unlocked); PlayerPrefs.Save();
+        SaveBuildingProgress(); SaveWorld(); PlayWin();
+        Say(level==3?"ALL SUPPLIES FOUND! RETURN TO STREET.":"SUPPLIES COMPLETE! NEXT BUILDING UNLOCKED. EXIT [E]");
+    }
+
 }

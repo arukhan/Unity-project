@@ -47,11 +47,17 @@ public partial class PatrolGame : MonoBehaviour
             {
                 collected[c.item]++;
 
+                if (c.item == 8 && !upgradedRevolver)
+                {
+                    upgradedRevolver = true;
+                    upgradeNoticeUntil = Time.time + 5.5f;
+                }
                 if (c.item == 9)
                     ammo += 6;
 
                 Say("Found: " + itemNames[c.item]);
             }
+            SaveWorld();
         }
     }
 }

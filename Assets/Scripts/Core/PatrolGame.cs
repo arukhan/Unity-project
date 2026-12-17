@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -27,6 +28,9 @@ public partial class PatrolGame : MonoBehaviour
     const float ZombieRadius = .27f;
     int selectedCrate = -1;
     string notice = "";
+    bool upgradedRevolver;
+    float upgradeNoticeUntil;
+    float streetGraceUntil;
     float volume = 0.7f;
     Texture2D pixel;
     FrameLibrary frames = new FrameLibrary();
@@ -41,6 +45,18 @@ public partial class PatrolGame : MonoBehaviour
     class Crate { public Vector2 pos; public int item; public bool opened; }
     class Zombie { public bool fat; public Vector2 pos, anchor, facing; public float phase, animClock, attackClock, hurtClock, deathClock; public int hp=2; public bool dead; public float wanderAngle, pathClock; public Vector2 waypoint; }
 
+    bool onStreet;
+    bool survived;
+    readonly Vector2 extractionPoint = new Vector2(3.6f, 1.4f);
+    bool transitioning;
+    int completedMask;
+    readonly Vector2[] streetDoors = {new Vector2(2.73f, 7.30f),new Vector2(13.12f, 7.10f),new Vector2(11.36f, 2.12f)};
+    const string SaveKey = "DeadDrop_WorldSave_v1";
+    [Serializable] class WorldSave { public int completed; public int unlocked; public int level; public bool street; public float x,y; public int ammo; public float stamina; public int[] items; public int[] opened; public int[] buildingItems; public int[] buildingOpened; public bool upgradedRevolver; public bool survived; }
+
+    readonly int[] buildingItems = new int[MaxLevel * 16];
+    readonly int[] buildingOpened = new int[3];
+
     void Awake()
     {
         pixel = new Texture2D(1, 1); pixel.SetPixel(0, 0, Color.white); pixel.Apply();
@@ -52,6 +68,7 @@ public partial class PatrolGame : MonoBehaviour
         volume = PlayerPrefs.GetFloat("TLP_Volume", .7f);
         AudioListener.volume = volume;
         InitAudio();
+        LoadWorldSave();
 
     }
 
@@ -87,6 +104,8 @@ public partial class PatrolGame : MonoBehaviour
         if(mode!=Mode.Playing)return;
         float dt=Mathf.Min(Time.deltaTime,.04f);
         UpdatePlayer(dt);
+        if (onStreet) { UpdateStreetInteraction(); if(mode!=Mode.Playing)return; UpdateCombat(dt); UpdateZombies(dt); return; }
+        if (Vector2.Distance(player,new Vector2(1.5f,1.5f))<1.0f && Press(KeyCode.E)) { ExitBuilding(); return; }
         UpdateCrates();
         UpdateCombat(dt);
         if (UpdateZombies(dt)) return;
@@ -96,7 +115,7 @@ public partial class PatrolGame : MonoBehaviour
 
 void Caught()
 {
-    StartLevel(level);
+    if(onStreet) EnterStreet(false); else StartLevel(level);
 
     gunCooldown = 0f;
     recoilTimer = 0f;

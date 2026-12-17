@@ -97,6 +97,7 @@ public partial class PatrolGame : MonoBehaviour
     {
         if (mode != Mode.Playing && mode != Mode.Paused && mode != Mode.Won) return;
         PlayButtonClick();
+        SaveWorld();
         mode = Mode.Menu;
     }
 
@@ -107,10 +108,15 @@ public partial class PatrolGame : MonoBehaviour
         RectFill(new Rect(980, 20, 285, 4), hudGold);
         RectFill(new Rect(980, 24, 1, 656), new Color(.26f, .29f, .22f));
         HudLabel(new Rect(997, 36, 251, 22), "SURVIVOR FIELD KIT", hudCaption, hudGold);
-        Text(new Rect(997, 62, 251, 32), levelNames[level - 1], hudHeading);
-        Text(new Rect(997, 98, 251, 20), "MISSION 0" + level + "  /  0" + MaxLevel, hudCaption);
+        Text(new Rect(997, 62, 251, 32), onStreet ? "CITY STREET" : levelNames[level - 1], hudHeading);
+        Text(new Rect(997, 98, 251, 20), onStreet ? (completedMask==7 ? "ALL SUPPLIES FOUND - EVACUATE" : "FIND THE HIGHLIGHTED DOOR [E]") : "MISSION 0" + level + "  /  0" + MaxLevel, hudCaption);
         RectFill(new Rect(997, 126, 251, 1), new Color(.25f, .29f, .23f));
-        HudLabel(new Rect(997, 137, 251, 24), "SUPPLY CHECKLIST", hudText, hudGold);
+        HudLabel(new Rect(997, 137, 251, 24), onStreet ? "CITY OBJECTIVES" : "SUPPLY CHECKLIST", hudText, hudGold);
+        if(onStreet) {
+            for(int i=0;i<3;i++) Text(new Rect(997,180+i*45,250,32), (i==0?"HOSPITAL":i==1?"POLICE STATION":"MARKET")+"  "+((completedMask&(1<<i))!=0?"DONE":i==0||(completedMask&(1<<(i-1)))!=0?"OPEN":"LOCKED"),hudText);
+            Text(new Rect(997,345,250,95),completedMask==7?"SAFE ZONE UNLOCKED!\nFind the green extraction zone\nin the southwest. Press E.":"Approach a door and press E.\nReturn after collecting supplies.",hudCaption);
+            return;
+        }
 
         int have = 0, need = 0;
         for (int i = 0; i < itemNames.Length; i++)
@@ -119,7 +125,7 @@ public partial class PatrolGame : MonoBehaviour
             need += required;
             have += Mathf.Min(collected[i], required);
         }
-        Text(new Rect(997, 165, 251, 22), have >= need ? "READY - RETURN TO SAFE" : have + " / " + need + " supplies recovered", hudCaption);
+        Text(new Rect(997, 165, 251, 22), have >= need ? "COMPLETE - EXIT [E]" : have + " / " + need + " supplies recovered", hudCaption);
         RectFill(new Rect(997, 193, 251, 4), new Color(.19f, .22f, .17f));
         RectFill(new Rect(997, 193, 251 * (need > 0 ? (float)have / need : 0), 4), hudGold);
 
@@ -169,4 +175,23 @@ public partial class PatrolGame : MonoBehaviour
             Text(new Rect(nx + 17, ny + 6, 620, 36), notice, hudText);
         }
     }
+    void DrawWeaponUpgradeBanner()
+    {
+        if (mode != Mode.Playing || !upgradedRevolver || Time.time >= upgradeNoticeUntil) return;
+        SetupHudStyles();
+        // Screen-space banner is intentionally drawn after the HUD with an unshifted GUI matrix.
+        Rect map = MapRect();
+        float width = Mathf.Min(530f, map.width - 35f);
+        float x = map.x + (map.width - width) * .5f;
+        float y = map.y + 22f;
+        RectFill(new Rect(x, y, width, 84f), new Color(.07f, .16f, .13f, .97f));
+        RectFill(new Rect(x, y, 5f, 84f), hudGreen);
+        GUIStyle heading = new GUIStyle(hudText) { fontSize = 19, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
+        heading.normal.textColor = hudGreen;
+        GUI.Label(new Rect(x + 19, y + 10, width - 36, 26), "WEAPON UPGRADED!", heading);
+        HudLabel(new Rect(x + 19, y + 38, width - 36, 22), "POWERFUL REVOLVER FOUND", hudText, hudInk);
+        HudLabel(new Rect(x + 19, y + 59, width - 36, 20), "Zombies now go down with ONE SHOT.", hudCaption, hudInk);
+    }
+
 }
+

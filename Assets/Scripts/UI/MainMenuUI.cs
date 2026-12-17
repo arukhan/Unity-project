@@ -44,6 +44,7 @@ public partial class PatrolGame : MonoBehaviour
 
         DrawWorld();
         Shift(uiW - 1280, cy); DrawHud();      // панель вправо
+        Shift(0, 0); DrawWeaponUpgradeBanner();
 
         if (mode == Mode.Paused || mode == Mode.Won)
         {
@@ -53,18 +54,26 @@ public partial class PatrolGame : MonoBehaviour
         }
     }
 
+    bool confirmNewGame;
+    bool confirmSettingsReset;
+
     void DrawMenu()
     {
         Text(new Rect(100,105,1080,90),"DEAD DROP",title);
         Text(new Rect(365,200,600,45),"Search. Survive. Deliver.",label);
-        Text(new Rect(390,254,530,30),"Three missions: Hospital / Police Station / Shop",small);
-        if(GUI.Button(new Rect(490,335,300,55),"START GAME",button)){PlayButtonClick();StartLevel(1);}
-        if(GUI.Button(new Rect(490,400,300,55),"SETTINGS",button)){PlayButtonClick();mode=Mode.Settings;}
-        for(int i=1;i<=MaxLevel;i++)
+        Text(new Rect(390,254,530,30),"One city. Three buildings. Return to the street after each mission.",small);
+        if (!confirmNewGame)
         {
-            GUI.enabled=i<=unlocked;
-            if(GUI.Button(new Rect(325+(i-1)*215,480,200,48),"LEVEL "+i,button)){PlayButtonClick();StartLevel(i);}
-            GUI.enabled=true;
+            if(GUI.Button(new Rect(490,325,300,55),"CONTINUE",button)) { PlayButtonClick(); StartWorld(); }
+            if(GUI.Button(new Rect(490,391,300,55),"NEW GAME",button)) { PlayButtonClick(); confirmNewGame=true; }
+            if(GUI.Button(new Rect(490,457,300,55),"SETTINGS",button)) { PlayButtonClick(); mode=Mode.Settings; }
+        }
+        else
+        {
+            Text(new Rect(355,315,590,38),"START A NEW GAME?",label);
+            Text(new Rect(335,352,650,34),"All mission progress and weapon upgrades will be reset.",small);
+            if(GUI.Button(new Rect(340,414,285,55),"YES - RESET",button)) { PlayButtonClick(); confirmNewGame=false; NewGame(); }
+            if(GUI.Button(new Rect(655,414,285,55),"CANCEL",button)) { PlayButtonClick(); confirmNewGame=false; }
         }
         Text(new Rect(375,590,650,50),"Arrows: Move  |  Shift: Sprint  |  E: Search  |  Space/Enter: Shoot",small);
     }
@@ -88,7 +97,17 @@ public partial class PatrolGame : MonoBehaviour
             ApplyAudioSettings();
         }
 
-        if(GUI.Button(new Rect(480,530,320,60),"SAVE & BACK",button)){PlayButtonClick();SaveAudioSettings();mode=Mode.Menu;}
+        if (!confirmSettingsReset)
+        {
+            if(GUI.Button(new Rect(480,520,320,50),"SAVE & BACK",button)){PlayButtonClick();SaveAudioSettings();mode=Mode.Menu;}
+            if(GUI.Button(new Rect(480,581,320,46),"RESET PROGRESS",button)){PlayButtonClick();confirmSettingsReset=true;}
+        }
+        else
+        {
+            Text(new Rect(360,515,580,34),"Delete campaign progress?",label);
+            if(GUI.Button(new Rect(355,562,275,52),"YES - NEW GAME",button)){PlayButtonClick();SaveAudioSettings();confirmSettingsReset=false;NewGame();}
+            if(GUI.Button(new Rect(650,562,275,52),"CANCEL",button)){PlayButtonClick();confirmSettingsReset=false;}
+        }
     }
 
     float DrawVolumeSlider(float y,string labelText,float current)
@@ -102,14 +121,15 @@ public partial class PatrolGame : MonoBehaviour
         SetupHudStyles();
         RectFill(new Rect(390,142,500,430),new Color(.08f,.105f,.095f));
         RectFill(new Rect(390,142,500,4),hudGold);
-        HudLabel(new Rect(420,164,440,26),mode==Mode.Won?"DELIVERY CONFIRMED":"RUN SUSPENDED",hudCaption,hudGold);
-        Text(new Rect(405,197,470,62),mode==Mode.Won?"MISSION COMPLETE":"PAUSED",title);
-        Text(new Rect(450,260,380,26),"MISSION 0"+level+"  /  "+levelNames[level-1],hudText);
-        if(mode==Mode.Won && level<MaxLevel && HudButton(new Rect(450,303,380,52),"NEXT MISSION")){PlayButtonClick();StartLevel(level+1);}
-        if(mode==Mode.Won && level==MaxLevel && HudButton(new Rect(450,303,380,52),"ALL DROPS DONE - MAIN MENU"))StopRun();
+        HudLabel(new Rect(420,164,440,26),mode==Mode.Won?"EXTRACTION SUCCESSFUL":"RUN SUSPENDED",hudCaption,hudGold);
+        Text(new Rect(405,197,470,62),mode==Mode.Won?"YOU SURVIVED!":"PAUSED",title);
+        Text(new Rect(420,260,440,40),mode==Mode.Won?"All 3 missions completed.\nAll required supplies recovered.":"MISSION 0"+level+"  /  "+levelNames[level-1],hudText);
+        
+        if(mode==Mode.Won && HudButton(new Rect(450,303,380,52),"RETURN TO MAIN MENU"))StopRun();
         if(mode==Mode.Paused && HudButton(new Rect(450,303,380,52),"RESUME MISSION"))ResumeRun();
-        if(HudButton(new Rect(450,371,380,52),"RESTART MISSION")){PlayButtonClick();StartLevel(level);}
+        if(mode==Mode.Paused && HudButton(new Rect(450,371,380,52),"RESTART MISSION")){PlayButtonClick();StartWorld();}
         if(HudButton(new Rect(450,439,380,52),mode==Mode.Won?"MAIN MENU":"STOP - MAIN MENU",true))StopRun();
         Text(new Rect(420,516,440,30),mode==Mode.Won?"Mission unlocks are saved.":"ESC resumes. Stop ends this run; mission unlocks are kept.",hudCaption);
     }
 }
+
