@@ -78,7 +78,7 @@ public partial class PatrolGame : MonoBehaviour
         return Input.GetKey(code);
 #elif ENABLE_INPUT_SYSTEM
         if (Keyboard.current == null) return false;
-        switch (code) { case KeyCode.UpArrow: return Keyboard.current.upArrowKey.isPressed; case KeyCode.DownArrow: return Keyboard.current.downArrowKey.isPressed; case KeyCode.LeftArrow: return Keyboard.current.leftArrowKey.isPressed; case KeyCode.RightArrow: return Keyboard.current.rightArrowKey.isPressed; case KeyCode.LeftShift: return Keyboard.current.leftShiftKey.isPressed; default: return false; }
+        switch (code) { case KeyCode.UpArrow: return Keyboard.current.upArrowKey.isPressed; case KeyCode.DownArrow: return Keyboard.current.downArrowKey.isPressed; case KeyCode.LeftArrow: return Keyboard.current.leftArrowKey.isPressed; case KeyCode.RightArrow: return Keyboard.current.rightArrowKey.isPressed; case KeyCode.LeftShift: return Keyboard.current.leftShiftKey.isPressed; case KeyCode.RightShift: return Keyboard.current.rightShiftKey.isPressed; default: return false; }
 #else
         return false;
 #endif
@@ -116,6 +116,7 @@ public partial class PatrolGame : MonoBehaviour
 void Caught()
 {
     if(onStreet) EnterStreet(false); else StartLevel(level);
+    ammo = Mathf.Max(ammo, 12);
 
     gunCooldown = 0f;
     recoilTimer = 0f;

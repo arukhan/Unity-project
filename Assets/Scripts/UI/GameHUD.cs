@@ -113,35 +113,36 @@ public partial class PatrolGame : MonoBehaviour
         RectFill(new Rect(997, 126, 251, 1), new Color(.25f, .29f, .23f));
         HudLabel(new Rect(997, 137, 251, 24), onStreet ? "CITY OBJECTIVES" : "SUPPLY CHECKLIST", hudText, hudGold);
         if(onStreet) {
-            for(int i=0;i<3;i++) Text(new Rect(997,180+i*45,250,32), (i==0?"HOSPITAL":i==1?"POLICE STATION":"MARKET")+"  "+((completedMask&(1<<i))!=0?"DONE":i==0||(completedMask&(1<<(i-1)))!=0?"OPEN":"LOCKED"),hudText);
-            Text(new Rect(997,345,250,95),completedMask==7?"SAFE ZONE UNLOCKED!\nFind the green extraction zone\nin the southwest. Press E.":"Approach a door and press E.\nReturn after collecting supplies.",hudCaption);
-            return;
+            for(int i=0;i<3;i++) Text(new Rect(997,172+i*40,251,32), (i==0?"HOSPITAL":i==1?"POLICE STATION":"MARKET")+"  "+((completedMask&(1<<i))!=0?"DONE":i==0||(completedMask&(1<<(i-1)))!=0?"OPEN":"LOCKED"),hudText);
+            Text(new Rect(997,304,251,84),completedMask==7?"SAFE ZONE UNLOCKED!\nFind the green extraction zone\nin the southwest. Press E.":"Approach a door and press E.\nReturn after collecting supplies.",hudCaption);
         }
-
-        int have = 0, need = 0;
-        for (int i = 0; i < itemNames.Length; i++)
+        else
         {
-            int required = requirements[level - 1][i];
-            need += required;
-            have += Mathf.Min(collected[i], required);
-        }
-        Text(new Rect(997, 165, 251, 22), have >= need ? "COMPLETE - EXIT [E]" : have + " / " + need + " supplies recovered", hudCaption);
-        RectFill(new Rect(997, 193, 251, 4), new Color(.19f, .22f, .17f));
-        RectFill(new Rect(997, 193, 251 * (need > 0 ? (float)have / need : 0), 4), hudGold);
+            int have = 0, need = 0;
+            for (int i = 0; i < itemNames.Length; i++)
+            {
+                int required = requirements[level - 1][i];
+                need += required;
+                have += Mathf.Min(collected[i], required);
+            }
+            Text(new Rect(997, 165, 251, 22), have >= need ? "COMPLETE - EXIT [E]" : have + " / " + need + " supplies recovered", hudCaption);
+            RectFill(new Rect(997, 193, 251, 4), new Color(.19f, .22f, .17f));
+            RectFill(new Rect(997, 193, 251 * (need > 0 ? (float)have / need : 0), 4), hudGold);
 
-        int row = 0;
-        for (int i = 0; i < itemNames.Length; i++)
-        {
-            int required = requirements[level - 1][i];
-            if (required == 0) continue;
-            bool done = collected[i] >= required;
-            float y = 209 + row++ * 44;
-            RectFill(new Rect(997, y, 251, 39), done ? new Color(.13f, .20f, .14f) : new Color(.12f, .15f, .13f));
-            GUI.Box(new Rect(997, y, 39, 39), GUIContent.none, hudSlot);
-            Texture2D icon = frames.Item(i);
-            if (icon != null) GUI.DrawTexture(new Rect(1002, y + 5, 29, 29), icon, ScaleMode.ScaleToFit, true);
-            HudLabel(new Rect(1044, y + 1, 148, 37), itemNames[i], hudText, done ? hudGreen : hudInk);
-            HudLabel(new Rect(1200, y + 1, 48, 37), Mathf.Min(collected[i], required) + "/" + required, hudText, done ? hudGreen : hudGold);
+            int row = 0;
+            for (int i = 0; i < itemNames.Length; i++)
+            {
+                int required = requirements[level - 1][i];
+                if (required == 0) continue;
+                bool done = collected[i] >= required;
+                float y = 209 + row++ * 44;
+                RectFill(new Rect(997, y, 251, 39), done ? new Color(.13f, .20f, .14f) : new Color(.12f, .15f, .13f));
+                GUI.Box(new Rect(997, y, 39, 39), GUIContent.none, hudSlot);
+                Texture2D icon = frames.Item(i);
+                if (icon != null) GUI.DrawTexture(new Rect(1002, y + 5, 29, 29), icon, ScaleMode.ScaleToFit, true);
+                HudLabel(new Rect(1044, y + 1, 148, 37), itemNames[i], hudText, done ? hudGreen : hudInk);
+                HudLabel(new Rect(1200, y + 1, 48, 37), Mathf.Min(collected[i], required) + "/" + required, hudText, done ? hudGreen : hudGold);
+            }
         }
 
         Text(new Rect(997, 398, 180, 23), "STAMINA", hudCaption);

@@ -45,6 +45,7 @@ public partial class PatrolGame
 
     void StartWorld()
     {
+        if (transitioning) return;
         LoadWorldSave();
         if (loadedSave != null && !loadedSave.street && (completedMask & (1<<(level-1)))==0)
         {
@@ -61,28 +62,37 @@ public partial class PatrolGame
             }
             if(loadedSave.opened!=null) foreach(int idx in loadedSave.opened) if(idx>=0 && idx<crates.Count) crates[idx].opened=true;
             ChangeScene(savedLevel==1?"Hospital":savedLevel==2?"PoliceStation":"Store");
-        } else { bool restore=loadedSave!=null && loadedSave.street; Vector2 savedPosition=restore?new Vector2(loadedSave.x,loadedSave.y):new Vector2(7.9f,2.5f); EnterStreet(true); if(restore) player=new Vector2(Mathf.Clamp(savedPosition.x,.7f,15.3f),Mathf.Clamp(savedPosition.y,.7f,9.3f)); }
+        }
+        else
+        {
+            bool restore = loadedSave != null && loadedSave.street;
+            Vector2? savedPosition = restore ? new Vector2(loadedSave.x, loadedSave.y) : (Vector2?)null;
+            EnterStreet(true, savedPosition);
+        }
     }
 
-    void EnterStreet(bool fresh)
+    void EnterStreet(bool fresh, Vector2? savedPosition = null)
     {
         if (transitioning) return;
         loadedSave=null;
         onStreet=true; mode=Mode.Playing; location=LocationMap.CreateStreet();
         obstacles.Clear(); obstacles.AddRange(location.collisions); crates.Clear(); zombies.Clear();
         opening=0; selectedCrate=-1; spawnClock=0; nextSpawnDelay=22f;
-        player=fresh?new Vector2(7.9f,2.5f):StreetSpawn(level);
-        start=player;
+        player = savedPosition.HasValue
+            ? new Vector2(Mathf.Clamp(savedPosition.Value.x, .7f, 15.3f), Mathf.Clamp(savedPosition.Value.y, .7f, 9.3f))
+            : (fresh ? new Vector2(7.9f, 2.5f) : StreetSpawn(level));
         streetGraceUntil = Time.time + 5f; // allow player to orient after scene change
         // Street encounters are intentionally lighter than indoor encounters.
         for(int i=0;i<2;i++) { var pos=new Vector2(3.6f+i*8.4f,4.6f); zombies.Add(new Zombie{pos=pos,anchor=pos,waypoint=pos,hp=2,facing=Vector2.down}); }
         EnsureFreeStreetPosition(ref player, .27f);
+        start=player;
         ChangeScene("Street"); SaveWorld();
         Say("STREET: approach the highlighted building door and press E");
     }
 
     void UpdateStreetInteraction()
     {
+        if (transitioning) return;
         if(completedMask==7 && Vector2.Distance(player, extractionPoint)<1.05f && Press(KeyCode.E))
         {
             survived=true;
@@ -132,6 +142,7 @@ public partial class PatrolGame
 
     void ExitBuilding()
     {
+        if (transitioning) return;
         SaveBuildingProgress();
         EnterStreet(false);
         Say("BACK ON STREET - FIND THE NEXT OPEN DOOR");

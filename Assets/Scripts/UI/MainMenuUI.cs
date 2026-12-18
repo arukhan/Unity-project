@@ -123,12 +123,12 @@ public partial class PatrolGame : MonoBehaviour
         RectFill(new Rect(390,142,500,4),hudGold);
         HudLabel(new Rect(420,164,440,26),mode==Mode.Won?"EXTRACTION SUCCESSFUL":"RUN SUSPENDED",hudCaption,hudGold);
         Text(new Rect(405,197,470,62),mode==Mode.Won?"YOU SURVIVED!":"PAUSED",title);
-        Text(new Rect(420,260,440,40),mode==Mode.Won?"All 3 missions completed.\nAll required supplies recovered.":"MISSION 0"+level+"  /  "+levelNames[level-1],hudText);
+        Text(new Rect(420,260,440,46),mode==Mode.Won?"All 3 missions completed.\nAll required supplies recovered.":(onStreet?"CITY STREET":"MISSION 0"+level+"  /  "+levelNames[level-1]),hudText);
         
-        if(mode==Mode.Won && HudButton(new Rect(450,303,380,52),"RETURN TO MAIN MENU"))StopRun();
+        if(mode==Mode.Won && HudButton(new Rect(450,340,380,52),"RETURN TO MAIN MENU"))StopRun();
         if(mode==Mode.Paused && HudButton(new Rect(450,303,380,52),"RESUME MISSION"))ResumeRun();
         if(mode==Mode.Paused && HudButton(new Rect(450,371,380,52),"RESTART MISSION")){PlayButtonClick();StartWorld();}
-        if(HudButton(new Rect(450,439,380,52),mode==Mode.Won?"MAIN MENU":"STOP - MAIN MENU",true))StopRun();
+        if(mode==Mode.Paused && HudButton(new Rect(450,439,380,52),"STOP - MAIN MENU",true))StopRun();
         Text(new Rect(420,516,440,30),mode==Mode.Won?"Mission unlocks are saved.":"ESC resumes. Stop ends this run; mission unlocks are kept.",hudCaption);
     }
 }

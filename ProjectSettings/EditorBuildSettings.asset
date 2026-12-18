@@ -8,4 +8,16 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/MainMenu.unity
     guid: 9f49c7d98cb648a7a1693c71a59c1b32
+  - enabled: 1
+    path: Assets/Scenes/Street.unity
+    guid: 54db7886ade54d8fadfb4a60d3808804
+  - enabled: 1
+    path: Assets/Scenes/Hospital.unity
+    guid: 7c72c5fa1e8a44788ed3d09a4edb6efd
+  - enabled: 1
+    path: Assets/Scenes/PoliceStation.unity
+    guid: 8afe469321b74d3baba3d18e7e048e57
+  - enabled: 1
+    path: Assets/Scenes/Store.unity
+    guid: eeb631c9c66941e1883a86ae8cb1f86a
   m_configObjects: {}
