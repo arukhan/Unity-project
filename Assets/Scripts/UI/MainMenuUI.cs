@@ -67,6 +67,7 @@ public partial class PatrolGame : MonoBehaviour
             if(GUI.Button(new Rect(490,325,300,55),"CONTINUE",button)) { PlayButtonClick(); StartWorld(); }
             if(GUI.Button(new Rect(490,391,300,55),"NEW GAME",button)) { PlayButtonClick(); confirmNewGame=true; }
             if(GUI.Button(new Rect(490,457,300,55),"SETTINGS",button)) { PlayButtonClick(); mode=Mode.Settings; }
+            if(GUI.Button(new Rect(490,523,300,55),"EXIT",button)) { PlayButtonClick(); QuitGame(); }
         }
         else
         {
@@ -77,6 +78,14 @@ public partial class PatrolGame : MonoBehaviour
         }
         Text(new Rect(375,590,650,50),"Arrows: Move  |  Shift: Sprint  |  E: Search  |  Space/Enter: Shoot",small);
     }
+    void QuitGame()
+        {
+    #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;   // в редакторе просто останавливает Play
+    #else
+            Application.Quit();                                 // в собранной игре закрывает окно
+    #endif
+        }
 
     void DrawSettings()
     {
